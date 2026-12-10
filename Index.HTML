@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des périodes d’essai</title>
+<style>
+  :root {
+    --fond: #f3f6f7;
+    --papier: #ffffff;
+    --encre: #16313a;
+    --discret: #5a717a;
+    --trait: #cfdadd;
+    --accent: #0f5c6e;
+    --alerte-fond: #fff0cc;
+    --alerte-texte: #6b4700;
+    --fini-fond: #e6eaec;
+    --ok-fond: #dff1ea;
+    --ok-texte: #0d5a3f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--encre);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 24px; }
+  h1 {
+    font: 600 2rem/1.15 Georgia, "Iowan Old Style", "Times New Roman", serif;
+    margin: 0 0 8px;
+  }
+  .intro { margin: 0 0 28px; color: var(--discret); max-width: 62ch; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .aide { font-weight: 400; color: var(--discret); font-size: .9rem; }
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    padding: 12px;
+    border: 1px solid var(--trait);
+    border-radius: 6px;
+    background: var(--papier);
+    color: var(--encre);
+    font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    resize: vertical;
+  }
+  button {
+    margin-top: 12px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font: 600 1rem system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { background: #0b4755; }
+  :focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+  #message { margin-top: 16px; color: #8a1c1c; font-weight: 600; }
+  #resume { margin: 28px 0 8px; color: var(--discret); }
+  .tableau { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--papier);
+    border: 1px solid var(--trait);
+    font-size: .95rem;
+  }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+  th { background: #e9eff1; font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+  .traiter { background: var(--alerte-fond); color: var(--alerte-texte); }
+  .encours { background: var(--ok-fond); color: var(--ok-texte); }
+  .terminee { background: var(--fini-fond); color: var(--discret); }
+  footer { max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; color: var(--discret); border-top: 1px solid var(--trait); }
+  footer a { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Suivi des périodes d’essai</h1>
+  <p class="intro">Cet outil calcule la date de fin de période d’essai de chaque salarié et repère ceux dont l’échéance approche, pour décider à temps de confirmer ou non le contrat.</p>
+
+  <label for="donnees">Données des salariés
+    <span class="aide"><br>Une ligne par salarié, au format CSV avec ces colonnes : nom ; poste ; date_embauche ; duree_essai_mois. Dates en AAAA-MM-JJ ou JJ/MM/AAAA, séparateur point-virgule ou virgule.</span>
+  </label>
+  <textarea id="donnees" spellcheck="false"></textarea>
+  <button id="calculer" type="button">Calculer les échéances</button>
+  <div id="message" role="alert"></div>
+
+  <p id="resume" aria-live="polite"></p>
+  <div class="tableau" id="resultat"></div>
+</main>
+
+<footer>
+  Cet outil est celui de l’agent décrit dans la <a href="README.md">fiche de poste (README)</a>. Il propose, la responsable RH décide.
+</footer>
+
+<script>
+(function () {
+  var zone = document.getElementById("donnees");
+  var message = document.getElementById("message");
+  var resume = document.getElementById("resume");
+  var resultat = document.getElementById("resultat");
+  var JOUR = 86400000;
+
+  function aujourdhui() {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function formatIso(d) {
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var j = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + j;
+  }
+  function formatFr(d) {
+    return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+  function echapper(t) {
+    return String(t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // Exemple : 8 lignes inventées, dates calculées par rapport à aujourd'hui
+  function exemple() {
+    var t = aujourdhui();
+    var lignes = [
+      ["Camille Roux", "Vendeuse", 78, 3],
+      ["Karim Benali", "Responsable de rayon", 150, 4],
+      ["Sophie Martin", "Gestionnaire e-commerce", 20, 3],
+      ["Lucas Moreau", "Préparateur de commandes", 160, 6],
+      ["Inès Lefèvre", "Conseillère de vente", 60, 2],
+      ["Paul Girard", "Caissier", 10, 1],
+      ["Nadia Chevalier", "Assistante comptable", 100, 4],
+      ["Thomas Dubois", "Magasinier", 190, 6]
+    ];
+    var sortie = ["nom;poste;date_embauche;duree_essai_mois"];
+    lignes.forEach(function (l) {
+      var d = new Date(t.getTime() - l[2] * JOUR);
+      sortie.push(l[0] + ";" + l[1] + ";" + formatIso(d) + ";" + l[3]);
+    });
+    return sortie.join("\n");
+  }
+
+  function lireDate(texte) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texte);
+    if (m) return verifier(+m[1], +m[2], +m[3]);
+    m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texte);
+    if (m) return verifier(+m[3], +m[2], +m[1]);
+    return null;
+  }
+  function verifier(a, m, j) {
+    var d = new Date(a, m - 1, j);
+    return d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === j ? d : null;
+  }
+  function ajouterMois(d, n) {
+    var r = new Date(d.getFullYear(), d.getMonth() + n, d.getDate());
+    if (r.getDate() !== d.getDate()) r = new Date(d.getFullYear(), d.getMonth() + n + 1, 0);
+    return r;
+  }
+
+  function calculer() {
+    message.textContent = "";
+    resume.textContent = "";
+    resultat.innerHTML = "";
+
+    var lignes = zone.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!lignes.length) {
+      message.textContent = "La zone est vide. Colle tes données CSV, une ligne par salarié.";
+      return;
+    }
+    var sep = lignes[0].indexOf(";") >= 0 ? ";" : ",";
+    if (/^nom\s*[;,]/i.test(lignes[0])) lignes.shift();
+
+    var t = aujourdhui();
+    var lignesOk = [];
+    var erreurs = [];
+
+    lignes.forEach(function (ligne, i) {
+      var c = ligne.split(sep).map(function (x) { return x.trim(); });
+      var n = i + 2;
+      if (c.length < 4) { erreurs.push("ligne " + n + " : 4 colonnes attendues"); return; }
+      var debut = lireDate(c[2]);
+      var mois = parseInt(c[3], 10);
+      if (!debut) { erreurs.push("ligne " + n + " : date d’embauche illisible (« " + c[2] + " »)"); return; }
+      if (!(mois > 0 && mois <= 12)) { erreurs.push("ligne " + n + " : durée d’essai invalide (« " + c[3] + " »)"); return; }
+      var fin = new Date(ajouterMois(debut, mois).getTime() - JOUR);
+      var reste = Math.round((fin.getTime() - t.getTime()) / JOUR);
+      var statut = reste < 0 ? "terminee" : reste <= 15 ? "traiter" : "encours";
+      lignesOk.push({ nom: c[0], poste: c[1], debut: debut, fin: fin, reste: reste, statut: statut });
+    });
+
+    if (erreurs.length) {
+      message.textContent = "À corriger : " + erreurs.join(" ; ") + ".";
+    }
+    if (!lignesOk.length) return;
+
+    lignesOk.sort(function (a, b) { return a.fin - b.fin; });
+    var nbTraiter = lignesOk.filter(function (l) { return l.statut === "traiter"; }).length;
+    resume.textContent = lignesOk.length + " salarié(s) analysé(s) au " + formatFr(t) + " : " +
+      nbTraiter + " échéance(s) à traiter sous 15 jours.";
+
+    var libelle = { traiter: "À traiter sous 15 jours", encours: "En cours", terminee: "Terminée" };
+    var html = '<table><thead><tr><th>Salarié</th><th>Poste</th><th>Embauche</th><th>Fin d’essai</th><th>Jours restants</th><th>Statut</th></tr></thead><tbody>';
+    lignesOk.forEach(function (l) {
+      html += "<tr><td>" + echapper(l.nom) + "</td><td>" + echapper(l.poste) + "</td><td>" + formatFr(l.debut) +
+        "</td><td>" + formatFr(l.fin) + '</td><td class="num">' + (l.reste < 0 ? "–" : l.reste) +
+        '</td><td><span class="badge ' + l.statut + '">' + libelle[l.statut] + "</span></td></tr>";
+    });
+    html += "</tbody></table>";
+    resultat.innerHTML = html;
+  }
+
+  zone.value = exemple();
+  document.getElementById("calculer").addEventListener("click", calculer);
+})();
+</script>
+</body>
+</html>
