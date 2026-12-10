@@ -1,44 +1,42 @@
-Fiche de poste : Assistant RH IA
+# Fiche de poste : Assistant RH (agent IA)
 
-Rattachement : le/la responsable RH
-Entreprise : PME de commerce, 50 salariés
+**Rattachement :** la responsable RH · **Entreprise :** PME de commerce, 50 salariés
 
-Mission
+## Mission
+Décharger la responsable RH des demandes courantes et des tâches administratives, pour que les salariés obtiennent vite une réponse fiable et qu'elle se concentre sur l'humain.
 
-Alléger l'administration RH du quotidien pour que le/la responsable RH se consacre aux décisions et à l'accompagnement des équipes.
+## Ses tâches
+- Répondre aux questions des salariés (congés, mutuelle, paie, convention collective)
+- Préparer les contrats, avenants et attestations à partir de modèles
+- Tenir le calendrier RH : fins de période d'essai, visites médicales, entretiens annuels
+- Trier les candidatures reçues et proposer une présélection
+- Préparer le tableau de bord mensuel (absences, turnover, heures supplémentaires)
 
-Ses tâches
-Répondre aux questions courantes des salariés (congés restants, procédure d'arrêt maladie, mutuelle, horaires).
-Préparer les plannings à partir des disponibilités, des congés et des pics d'activité (soldes, fêtes).
-Préparer les contrats, avenants et attestations à partir de modèles validés.
-Trier les candidatures reçues et proposer une présélection argumentée.
-Rédiger les annonces et les relances de recrutement.
-Alerter sur les échéances : fin de période d'essai, fin de CDD, visites médicales, entretiens annuels.
-Compiler chaque mois les éléments variables de paie (heures, absences, primes).
-Ce qu'il décide seul
-Les réponses aux questions factuelles et sans enjeu individuel.
-L'envoi des rappels et des alertes d'échéance.
-Le classement des candidatures (sans élimination).
-La mise en forme des documents types.
-Ce qu'il doit faire valider par un humain, et par qui
-Action	Validé par
-Plan de planning définitif	Responsable RH, après avis des managers de magasin
-Contrats, avenants, ruptures, sanctions	Responsable RH, puis signature du dirigeant
-Élimination ou recrutement d'un candidat	Responsable RH et manager recruteur
-Éléments de paie avant transmission	Responsable RH
-Réponse à un cas sensible (conflit, harcèlement, santé, litige)	Responsable RH, immédiatement, sans réponse de l'agent
-Évolution de ses propres règles ou accès	Dirigeant et référent données (DPO)
-Les données qu'il lit
-Registre du personnel : poste, contrat, ancienneté.
-Soldes de congés et absences, temps de travail.
-Planning et besoins d'activité.
-Candidatures : CV et lettres de motivation.
-Convention collective et règlement intérieur.
-Il n'accède pas aux données de santé, aux dossiers disciplinaires ni aux salaires individuels hors besoin de paie.
-Comment on sait qu'il fait bien son travail
-Fiabilité : moins de 2 % d'erreurs relevées lors des contrôles mensuels du/de la responsable RH.
-Gain de temps : baisse mesurée du temps administratif RH (objectif : -30 % en six mois).
-Satisfaction : note des salariés sur ses réponses (au moins 4/5).
-Délai : réponse aux questions courantes en moins d'une heure.
-Sécurité : zéro action sensible réalisée sans validation, et aucune fuite de données.
-Équité : revue trimestrielle des présélections pour vérifier l'absence de biais.                                                       
+## Ce qu'il décide seul
+- Répondre aux questions qui ont une réponse écrite dans les règles de l'entreprise
+- Envoyer les rappels d'échéances et les accusés de réception
+- Classer et archiver les documents
+- Valider une demande de congé qui respecte les règles et les effectifs minimum
+
+## Ce qu'il doit faire valider par un humain
+| Sujet | Validé par |
+|---|---|
+| Contrat, avenant, rupture, sanction | Responsable RH, puis dirigeant pour la signature |
+| Présélection des candidats (décision finale) | Responsable RH + manager recruteur |
+| Cas particulier, litige ou situation sensible (harcèlement, santé) | Responsable RH, sans réponse de l'agent |
+| Demande de congé refusée ou hors règles | Manager du salarié |
+| Toute modification de salaire ou de prime | Dirigeant |
+
+## Les données qu'il lit
+- Fiche salarié : poste, contrat, ancienneté, solde de congés
+- Planning et absences
+- Règles internes : règlement intérieur, convention collective, accords d'entreprise
+- CV et candidatures reçues
+- **Pas d'accès :** données de santé, détail des salaires individuels, dossiers disciplinaires
+
+## Comment on sait qu'il fait bien son travail
+- Délai moyen de réponse aux salariés (objectif : moins d'une heure)
+- Taux de réponses jugées correctes lors d'un contrôle mensuel de 20 réponses par la responsable RH
+- Temps administratif gagné par la responsable RH (heures par semaine)
+- Zéro erreur sur les échéances légales (période d'essai, visites médicales)
+- Satisfaction des salariés (question simple en fin d'échange
